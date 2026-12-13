@@ -51,6 +51,7 @@ func (lp *launchpad) start() error {
 	// clear LEDs and enable color selector pallette
 	lp.allOff()
 	lp.pallette()
+	lp.drawFlower()
 
 	// start listening for button events
 	go lp.listen()
@@ -404,12 +405,13 @@ func (lp *launchpad) listen() error {
 		x, _ := strconv.Atoi(parts[1][0:1])
 		y, _ := strconv.ParseInt(parts[1][1:], 16, 64)
 		pressed := parts[2] != "00"
+		// fmt.Println("PARTS: ", parts)
 
-		// change layer for top button
-		if strings.Contains(row, fmt.Sprintf("%X", topRow)) {
+		// change color for right button
+		if strings.Contains(row, fmt.Sprintf("%X", topRow)) && strings.HasPrefix(parts[1], "6") {
 			b = lp.topButtons[y-8]
 			lp.userColor = b.color
-			// change color for right button
+			// change layer for right button
 		} else if y == 8 {
 			b = lp.rightButtons[x]
 			if pressed && b.y < len(lp.layerCMDs) {
@@ -782,7 +784,7 @@ func getInputFromPopup() (string, error) {
 	return strings.Trim(out, "\n"), nil
 }
 func (lp *launchpad) drawFlower() error {
-	lp.allOff()
+	// lp.allOff()
 	// top, bottom and middle of flower
 	for k := range 2 {
 		// lime core
